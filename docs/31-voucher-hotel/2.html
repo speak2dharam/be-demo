@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Booking Voucher &mdash; Biltmore Hotel Tbilisi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Archivo:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ink:#16202e; --ink-soft:#5a6675;
+    --line:#e4e7ec; --line-soft:#eef1f4;
+    --brand:#1d3557; --brand-deep:#13243d; --accent:#c8a45c;
+    --bg:#f4f5f3; --panel:#fff; --ok:#2f7a52;
+    --alert:#c0392b; --alert-bg:#fdf3e7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:32px 16px;background:var(--bg);
+    font-family:'Archivo',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;}
+  .wrap{max-width:680px;margin:0 auto;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+    overflow:hidden;box-shadow:0 1px 2px rgba(20,32,46,.04),0 12px 32px -12px rgba(20,32,46,.12);}
+
+  /* ATTENTION banner */
+  .attn{background:var(--alert-bg);border-bottom:1px solid #f0d9bf;padding:11px 36px;text-align:center;}
+  .attn p{margin:0;font-size:11.5px;font-weight:600;color:var(--alert);line-height:1.45;letter-spacing:.2px;}
+
+  /* MASTHEAD */
+  .masthead{background:var(--brand-deep);
+    background-image:linear-gradient(135deg,#13243d 0%,#1d3557 60%,#26446b 100%);
+    color:#fff;padding:24px 36px 22px;position:relative;}
+  .masthead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:linear-gradient(90deg,var(--accent),#e3c98a 50%,var(--accent));}
+  .mh-top{display:flex;justify-content:space-between;align-items:center;gap:20px;}
+  .mh-left{flex:1;}
+  .mh-eyebrow{font-size:10.5px;letter-spacing:3px;text-transform:uppercase;color:#9fb2cc;font-weight:600;margin:0 0 6px;}
+  .mh-title{font-family:'Fraunces',Georgia,serif;font-size:23px;font-weight:500;margin:0;letter-spacing:.2px;}
+  .mh-logo{flex:none;text-align:right;}
+  /* LOGO PLACEHOLDER */
+  .logo-ph{width:62px;height:62px;border-radius:50%;margin-left:auto;
+    background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.35);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:8px;letter-spacing:.5px;color:#9fb2cc;line-height:1.2;text-transform:uppercase;font-weight:600;}
+  .mh-logo .agent{font-size:11px;font-weight:700;letter-spacing:.5px;color:#fff;margin-top:7px;}
+  .status-row{margin-top:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .mh-stars{color:var(--accent);font-size:12px;letter-spacing:2px;}
+  .status-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(47,122,82,.18);
+    border:1px solid rgba(120,200,150,.4);color:#aef0c4;font-size:10px;font-weight:600;
+    letter-spacing:1.2px;text-transform:uppercase;padding:5px 11px;border-radius:100px;}
+  .status-chip .dot{width:6px;height:6px;border-radius:50%;background:#5fd699;}
+
+  /* REF BAR */
+  .refbar{display:flex;flex-wrap:wrap;background:#fbfbfa;border-bottom:1px solid var(--line);}
+  .refbar .cell{flex:1 1 25%;min-width:130px;padding:14px 18px;border-right:1px solid var(--line-soft);}
+  .refbar .cell:last-child{border-right:none;}
+  .ref-label{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 4px;font-weight:600;}
+  .ref-val{font-size:13.5px;font-weight:600;color:var(--ink);margin:0;font-variant-numeric:tabular-nums;}
+
+  /* SECTIONS */
+  .section{padding:24px 36px;}
+  .section + .section{border-top:1px solid var(--line-soft);}
+  .sec-head{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--brand);
+    font-weight:700;margin:0 0 18px;display:flex;align-items:center;gap:10px;}
+  .sec-head::after{content:"";flex:1;height:1px;background:var(--line-soft);}
+
+  /* HOTEL */
+  .hotel-grid{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;}
+  /* HOTEL IMAGE PLACEHOLDER */
+  .hotel-ph{flex:none;width:130px;height:104px;border-radius:6px;border:1px dashed var(--line);
+    background:repeating-linear-gradient(45deg,#f6f7f8,#f6f7f8 8px,#f0f2f4 8px,#f0f2f4 16px);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:8.5px;letter-spacing:.5px;color:#9aa3ad;text-transform:uppercase;font-weight:600;line-height:1.4;padding:6px;}
+  .hotel-info{flex:1 1 240px;min-width:200px;}
+  .hotel-name{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:500;margin:0 0 4px;}
+  .hotel-stars{color:var(--accent);font-size:12px;letter-spacing:1px;margin:0 0 6px;}
+  .hotel-loc{font-size:13px;color:var(--ink-soft);margin:0 0 10px;}
+  .addr-row{display:flex;gap:8px;font-size:12.5px;color:var(--ink);margin:0;}
+  .addr-row .ic{color:var(--accent);flex:none;}
+  .qr-box{flex:none;text-align:center;border:1px solid var(--line);border-radius:4px;padding:10px;background:#fff;}
+  .qr-box img{display:block;width:92px;height:92px;}
+  .qr-cap{font-size:8.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft);margin-top:6px;font-weight:600;line-height:1.3;}
+
+  /* STAY */
+  .stay{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap;}
+  .stay .leg{flex:1 1 0;min-width:120px;padding:16px 18px;border-right:1px solid var(--line-soft);}
+  .stay .leg:last-child{border-right:none;}
+  .stay .leg.mid{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--brand-deep);color:#fff;min-width:96px;}
+  .stay .leg.cancel{background:#fbf0ee;}
+  .leg-label{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px;font-weight:600;}
+  .leg-date{font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:500;margin:0;line-height:1.15;}
+  .leg-day{font-size:11px;color:var(--ink-soft);margin:3px 0 0;}
+  .cancel .leg-label{color:var(--alert);}
+  .cancel .leg-date{font-size:14px;color:var(--alert);}
+  .mid .leg-label{color:#9fb2cc;}
+  .mid-num{font-family:'Fraunces',Georgia,serif;font-size:28px;font-weight:500;line-height:1;margin:0;}
+
+  /* ROOMS */
+  .room{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px;}
+  .room:last-child{margin-bottom:0;}
+  .room-top{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:#fafbfc;padding:11px 18px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap;}
+  .room-id{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--brand);}
+  .room-meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+  .pill{font-size:10.5px;font-weight:600;color:var(--ink-soft);background:#fff;
+    border:1px solid var(--line);border-radius:100px;padding:4px 11px;display:inline-flex;align-items:center;gap:5px;}
+  .pill .flag{width:15px;height:10px;border-radius:1px;display:inline-block;overflow:hidden;}
+  .room-conf{margin-left:auto;font-size:10px;font-weight:600;color:var(--ok);
+    background:rgba(47,122,82,.08);border:1px solid rgba(47,122,82,.22);padding:4px 10px;border-radius:100px;}
+  .room-body{display:flex;flex-wrap:wrap;padding:15px 18px;gap:16px;}
+  .rb-col{flex:1 1 140px;}
+  .rb-label{font-size:9.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 4px;font-weight:600;}
+  .rb-val{font-size:13.5px;font-weight:600;color:var(--ink);margin:0;}
+  .rb-val.muted{color:#aab3bf;font-weight:500;font-style:italic;}
+  .board-tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.8px;color:var(--ok);
+    background:rgba(47,122,82,.08);border:1px solid rgba(47,122,82,.2);padding:2px 7px;border-radius:3px;margin-left:5px;}
+  .room-extra{padding:0 18px 14px;display:flex;flex-direction:column;gap:5px;}
+  .extra-line{font-size:12px;color:var(--ink-soft);}
+  .extra-line b{color:var(--ink);font-weight:600;}
+  .extra-line.offer b{color:var(--accent);}
+
+  /* SUPPLIER */
+  .supplier{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start;}
+  .sup-name{font-size:14px;font-weight:700;color:var(--ink);margin:0 0 4px;}
+  .sup-line{font-size:12.5px;color:var(--ink-soft);margin:0 0 2px;}
+  .sup-line a{color:var(--brand);text-decoration:none;}
+
+  /* NOTE BLOCKS */
+  .note-block{background:#fbfbfa;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:4px;padding:13px 16px;margin-top:14px;}
+  .note-block.warn{border-left-color:var(--alert);background:#fdf6f4;}
+  .note-block h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--brand);font-weight:700;}
+  .note-block.warn h4{color:var(--alert);}
+  .note-block p{margin:0;font-size:12px;line-height:1.55;color:var(--ink-soft);}
+  .note-block ol{margin:6px 0 0;padding-left:18px;}
+  .note-block li{font-size:12px;line-height:1.55;color:var(--ink-soft);margin-bottom:4px;}
+
+  /* TERMS */
+  .terms{padding:22px 36px 26px;background:#fbfbfa;border-top:1px solid var(--line);}
+  .terms ol{margin:0;padding:0 0 0 18px;counter-reset:t;list-style:none;}
+  .terms li{font-size:11px;line-height:1.55;color:var(--ink-soft);margin-bottom:9px;position:relative;padding-left:8px;counter-increment:t;}
+  .terms li::before{content:counter(t);position:absolute;left:-18px;top:0;font-size:9px;font-weight:700;color:var(--brand);
+    width:15px;height:15px;border:1px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;}
+  .terms li strong{color:var(--ink);font-weight:600;}
+
+  .footer{text-align:center;padding:18px 36px 4px;font-size:10.5px;color:#9aa3ad;}
+  .footer .accent{color:var(--accent);}
+
+  @media (max-width:560px){
+    body{padding:16px 8px;}
+    .section,.masthead,.terms,.attn{padding-left:20px;padding-right:20px;}
+    .stay .leg{flex:1 1 45%;}
+  }
+  @media print{
+    @page{size:A4;margin:11mm;}
+    body{background:#fff;padding:0;}
+    .wrap{max-width:100%;}
+    .card{border:1px solid #ccc;box-shadow:none;border-radius:0;}
+    .masthead,.attn,.refbar,.terms,.stay .leg.mid,.stay .leg.cancel,
+    .status-chip,.board-tag,.room-top,.room-conf,.note-block,
+    .masthead::after,.logo-ph,.hotel-ph{
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .card,.room,.stay,.hotel-grid,.terms,.note-block{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+
+    <!-- ATTENTION BANNER (conditional element) -->
+    <div class="attn">
+      <p>ATTENTION HOTEL: Under no circumstances may you charge the guest for services listed on this voucher &mdash; all services have been pre-paid.</p>
+    </div>
+
+    <!-- MASTHEAD -->
+    <div class="masthead">
+      <div class="mh-top">
+        <div class="mh-left">
+          <p class="mh-eyebrow">Hotel Booking Voucher</p>
+          <h1 class="mh-title">Biltmore Hotel Tbilisi</h1>
+          <div class="status-row">
+            <span class="mh-stars">&#9733; &#9733; &#9733; &#9733; &#9733;</span>
+            <span class="status-chip"><span class="dot"></span>Vouchered &amp; Confirmed</span>
+          </div>
+        </div>
+        <div class="mh-logo">
+          <!-- LOGO PLACEHOLDER: replace this div with <img src="..." style="width:62px;height:62px;border-radius:50%;"> -->
+          <div class="logo-ph">Agent<br>Logo</div>
+          <div class="agent">ASO SKY COMPANY</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REF BAR -->
+    <div class="refbar">
+      <div class="cell"><p class="ref-label">Booking ID</p><p class="ref-val">BEIRA26HTBK002646</p></div>
+      <div class="cell"><p class="ref-label">Supplier Conf.</p><p class="ref-val">KP64X9</p></div>
+      <div class="cell"><p class="ref-label">Hotel Conf.</p><p class="ref-val">HC-99812</p></div>
+      <div class="cell"><p class="ref-label">Booking Date</p><p class="ref-val">22 May 2026</p></div>
+    </div>
+
+    <!-- PROPERTY -->
+    <div class="section">
+      <p class="sec-head">Property</p>
+      <div class="hotel-grid">
+        <!-- HOTEL IMAGE PLACEHOLDER: replace this div with <img src="..." style="width:130px;height:104px;object-fit:cover;border-radius:6px;"> -->
+        <div class="hotel-ph">Hotel<br>Image</div>
+        <div class="hotel-info">
+          <p class="hotel-name">Biltmore Hotel Tbilisi</p>
+          <p class="hotel-stars">&#9733; &#9733; &#9733; &#9733; &#9733;</p>
+          <p class="hotel-loc">Tbilisi, Georgia</p>
+          <div class="addr-row"><span class="ic">&#9679;</span><span>29 Shota Rustaveli Ave, Tbilisi 0108, Georgia</span></div>
+        </div>
+        <div class="qr-box">
+          <img src="data:image/png;base64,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" alt="Location QR code">
+          <p class="qr-cap">Scan QR for Location</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAY (with conditional Cancellation cell) -->
+    <div class="section">
+      <p class="sec-head">Your Stay</p>
+      <div class="stay">
+        <div class="leg">
+          <p class="leg-label">Check&#8209;in</p>
+          <p class="leg-date">27 May 2026</p>
+          <p class="leg-day">Wednesday &middot; from 14:00</p>
+        </div>
+        <div class="leg mid">
+          <p class="leg-label">Nights</p>
+          <p class="mid-num">1</p>
+        </div>
+        <div class="leg">
+          <p class="leg-label">Check&#8209;out</p>
+          <p class="leg-date">28 May 2026</p>
+          <p class="leg-day">Thursday &middot; by 12:00</p>
+        </div>
+        <!-- CANCELLATION DATE (conditional element) -->
+        <div class="leg cancel">
+          <p class="leg-label">Free Cancel Until</p>
+          <p class="leg-date">25 May 2026</p>
+          <p class="leg-day">After this, charges apply</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOMS (with conditional Room Confirmation No + Offer) -->
+    <div class="section">
+      <p class="sec-head">Guests &amp; Rooms</p>
+
+      <div class="room">
+        <div class="room-top">
+          <span class="room-id">Room 1</span>
+          <div class="room-meta">
+            <span class="pill"><span class="flag" style="background:linear-gradient(#ce1126 33%,#fff 33% 66%,#000 66%);"></span>Iraq</span>
+            <span class="pill">1 Adult</span>
+            <span class="pill">0 Children</span>
+          </div>
+          <!-- ROOM CONFIRMATION NO (conditional element) -->
+          <span class="room-conf">Room Conf: RC-44521</span>
+        </div>
+        <div class="room-body">
+          <div class="rb-col"><p class="rb-label">Room Type</p><p class="rb-val">Deluxe Single Room King <span class="board-tag">Bed and Breakfast</span></p></div>
+          <div class="rb-col"><p class="rb-label">Lead Guest</p><p class="rb-val">Mr Aree Mahmood</p></div>
+          <div class="rb-col"><p class="rb-label">Child Name &amp; Age</p><p class="rb-val muted">&mdash;</p></div>
+        </div>
+        <div class="room-extra">
+          <div class="extra-line"><b>Supplement:</b> Mandatory Supplement</div>
+          <!-- OFFER (conditional element) -->
+          <div class="extra-line offer"><b>Offer:</b> Free airport transfer</div>
+        </div>
+      </div>
+
+      <div class="room">
+        <div class="room-top">
+          <span class="room-id">Room 2</span>
+          <div class="room-meta">
+            <span class="pill"><span class="flag" style="background:linear-gradient(#ce1126 33%,#fff 33% 66%,#000 66%);"></span>Iraq</span>
+            <span class="pill">1 Adult</span>
+            <span class="pill">0 Children</span>
+          </div>
+          <span class="room-conf">Room Conf: RC-44522</span>
+        </div>
+        <div class="room-body">
+          <div class="rb-col"><p class="rb-label">Room Type</p><p class="rb-val">Deluxe Single Room King <span class="board-tag">Bed and Breakfast</span></p></div>
+          <div class="rb-col"><p class="rb-label">Lead Guest</p><p class="rb-val">Mr Aree Mahmood</p></div>
+          <div class="rb-col"><p class="rb-label">Child Name &amp; Age</p><p class="rb-val muted">&mdash;</p></div>
+        </div>
+        <div class="room-extra">
+          <div class="extra-line"><b>Supplement:</b> Mandatory Supplement</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPPLIER -->
+    <div class="section">
+      <p class="sec-head">Issued By</p>
+      <div class="supplier">
+        <div>
+          <p class="sup-name">ASO SKY COMPANY</p>
+          <p class="sup-line">Erbil, Erbil, Iraq</p>
+          <p class="sup-line">Email: <a href="mailto:sales@asosky.com">sales@asosky.com</a></p>
+          <p class="sup-line">Tel: +964 770 338 2525</p>
+        </div>
+      </div>
+
+      <!-- CANCELLATION POLICY (conditional element) -->
+      <div class="note-block warn">
+        <h4>Cancellation Policy</h4>
+        <p>Free cancellation until 25 May 2026. After this date the first night will be charged. No-show: full charge. This booking has been paid using an online payment gateway; booking fee and service charges are non-refundable upon cancellation.</p>
+      </div>
+
+      <!-- SPECIAL REQUEST FROM TA (conditional element) -->
+      <div class="note-block">
+        <h4>Special Request from TA</h4>
+        <ol>
+          <li>Early check-in requested if available.</li>
+          <li>High floor with city view preferred.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- TERMS -->
+    <div class="terms">
+      <p class="sec-head" style="color:var(--brand);">Terms &amp; Conditions</p>
+      <ol>
+        <li><strong>Late check-in.</strong> If you cannot arrive before 19:00 on your arrival date, please notify the booking office or hotel directly.</li>
+        <li><strong>Special requests.</strong> Specific room types, smoking preferences and bedding for Double/Twin rooms are subject to availability at check-in and cannot be guaranteed.</li>
+        <li><strong>Early/late checkout &amp; no-show.</strong> Liable to full charges regardless of cancellation policy. Always obtain written approval from the hotel.</li>
+        <li><strong>Incidentals.</strong> The hotel may request credit-card details or a deposit at check-in to cover incidental costs during your stay.</li>
+        <li><strong>City tax &amp; resort fees.</strong> Rates include applicable hotel taxes; some hotels/countries charge resort or city tax collected at check-in. We have no control over these charges.</li>
+        <li><strong>Cancellations &amp; amendments.</strong> Some bookings are non-amendable and must be cancelled and rebooked; charges follow the cancellation policy. All changes must be emailed to the booking office and are subject to availability.</li>
+        <li><strong>Room occupancy.</strong> Standard DBL/TWIN occupancy is for 2 adults only. Extra adult/child incurs extra cost paid directly to the hotel unless stated as TPL or DBL + extra bed.</li>
+        <li><strong>Reallocation.</strong> Hotels reserve the right to reallocate guests to an alternative property without responsibility on our part.</li>
+        <li><strong>Hilton &amp; Marriott.</strong> Service-charge fees on Hilton &amp; Marriott properties worldwide are applied directly to the client.</li>
+      </ol>
+    </div>
+
+    <div class="footer">
+      <p>This voucher is your confirmation of booking. Please present it at check-in.<br>
+      <span class="accent">&#9670;</span> ASO SKY COMPANY <span class="accent">&#9670;</span></p>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
