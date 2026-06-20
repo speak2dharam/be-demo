@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Detail — Booking Express</title>
+
+<!-- Bootstrap 5 + Icons (CDN) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+  /* ============================================================
+     DESIGN TOKENS  — brand = RED accent + CHARCOAL structure.
+     Green/amber are STATUS colours only (available / refundable / non-refundable).
+     Tweak --bx-red to your exact logo red if you have the hex.
+     ============================================================ */
+  :root{
+    --bx-bg:        #f4f6f8;
+    --bx-surface:   #ffffff;
+    --bx-surface-2: #f8fafb;
+    --bx-border:    #e4e9ee;
+    --bx-border-2:  #eef2f5;
+
+    --bx-text:      #1d2329;
+    --bx-muted:     #6c7681;
+    --bx-faint:     #9aa3ac;
+
+    --bx-ink:       #23272e;   /* charcoal — matches the sidebar; primary/secondary buttons + structure */
+    --bx-ink-dark:  #14171c;
+    --bx-red:       #d12b3a;   /* brand accent — matches logo + active tab */
+    --bx-red-dark:  #ab1f2c;
+    --bx-red-soft:  #fdebed;
+
+    --bx-success:        #2f8a5b;   /* STATUS only */
+    --bx-success-soft:   #e9f5ee;
+    --bx-warning:        #a4670c;   /* STATUS only */
+    --bx-warning-soft:   #fbf1e0;
+    --bx-star:           #e0a200;
+
+    --bx-radius:   10px;
+    --bx-radius-sm:8px;
+    --bx-shadow:   0 1px 2px rgba(29,43,54,.04);
+    --bx-shadow-lg:0 6px 24px rgba(29,43,54,.10);
+    --bx-ring:     rgba(35,39,46,.12);
+
+    --bx-ff: "Inter","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+  }
+
+  body{
+    background:var(--bx-bg);
+    color:var(--bx-text);
+    font-family:var(--bx-ff);
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Demo-only wrapper (top bar + sidebar come from _Layout). Remove when pasting in. */
+  .bx-content{ max-width:1320px; margin-inline:auto; padding:18px 18px 40px; }
+
+  /* ---- Page header -------------------------------------------------- */
+  .bx-pagehead{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+  .bx-pagehead h1{ font-size:19px; font-weight:700; margin:0; letter-spacing:-.01em; }
+  .bx-meta{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .bx-chip{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--bx-surface); border:1px solid var(--bx-border);
+    color:var(--bx-muted); font-size:12px; font-weight:500; padding:4px 10px; border-radius:999px;
+  }
+  .bx-chip .mono{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--bx-text); font-size:11.5px; }
+  .bx-chip.behalf{ color:var(--bx-ink); background:#eef0f2; border-color:transparent; }
+  .bx-chip.advisory{ color:var(--bx-warning); background:var(--bx-warning-soft); border-color:transparent; cursor:pointer; }
+  .bx-copy{ border:0; background:none; color:var(--bx-faint); padding:0 0 0 2px; line-height:1; cursor:pointer; }
+  .bx-copy:hover{ color:var(--bx-ink); }
+
+  /* ---- Card --------------------------------------------------------- */
+  .bx-card{ background:var(--bx-surface); border:1px solid var(--bx-border); border-radius:var(--bx-radius); box-shadow:var(--bx-shadow); }
+
+  /* ---- Buttons ------------------------------------------------------ */
+  .btn-bx{ background:var(--bx-red); border-color:var(--bx-red); color:#fff; font-weight:600; }
+  .btn-bx:hover{ background:var(--bx-red-dark); border-color:var(--bx-red-dark); color:#fff; }
+  .btn-bx:disabled{ background:#c5ced6; border-color:#c5ced6; color:#fff; }
+  .btn-ink{ background:var(--bx-ink); border-color:var(--bx-ink); color:#fff; font-weight:600; }
+  .btn-ink:hover{ background:var(--bx-ink-dark); border-color:var(--bx-ink-dark); color:#fff; }
+  .btn-ghost{ background:#fff; border:1px solid var(--bx-border); color:var(--bx-text); font-weight:600; }
+  .btn-ghost:hover{ border-color:var(--bx-ink); color:var(--bx-ink); }
+
+  /* ---- Left column (sticky) ---------------------------------------- */
+  @media (min-width:992px){ .bx-sticky{ position:sticky; top:18px; } }
+  .bx-hotel-head{ padding:16px 18px; border-bottom:1px solid var(--bx-border-2); }
+  .bx-hotel-name{ font-size:17px; font-weight:700; margin:0 0 3px; letter-spacing:-.01em; }
+  .bx-stars{ color:var(--bx-star); font-size:12px; letter-spacing:1px; }
+  .bx-addr{ color:var(--bx-muted); font-size:12.5px; margin:6px 0 0; display:flex; gap:6px; align-items:flex-start; }
+
+  .bx-trip{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--bx-border-2); }
+  .bx-trip > div{ background:var(--bx-surface); padding:11px 18px; }
+  .bx-trip .lbl{ font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--bx-faint); font-weight:600; }
+  .bx-trip .val{ font-size:13px; font-weight:600; margin-top:2px; }
+  .bx-trip .val small{ color:var(--bx-muted); font-weight:500; }
+
+  .bx-tabs{ padding:0 18px; border-bottom:1px solid var(--bx-border-2); display:flex; gap:2px; }
+  .bx-tabs .nav-link{ border:0; border-bottom:2px solid transparent; border-radius:0; color:var(--bx-muted); font-size:13px; font-weight:600; padding:12px 10px; }
+  .bx-tabs .nav-link:hover{ color:var(--bx-text); }
+  .bx-tabs .nav-link.active{ color:var(--bx-red); border-bottom-color:var(--bx-red); background:none; }
+  .bx-tabpane{ padding:16px 18px 18px; }
+
+  .bx-photo{ border-radius:var(--bx-radius-sm); aspect-ratio:16/10; width:100%; display:flex; align-items:center; justify-content:center; color:#fff; background:linear-gradient(135deg,#3b434c,#23272e); }
+  .bx-photo .cap{ font-size:12px; opacity:.85; display:flex; gap:7px; align-items:center; }
+  .bx-thumbs{ display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:8px; }
+  .bx-thumb{ aspect-ratio:1/1; border-radius:6px; cursor:pointer; border:2px solid transparent; transition:transform .12s ease, border-color .12s ease; }
+  .bx-thumb:hover{ transform:translateY(-1px); }
+  .bx-thumb.active{ border-color:var(--bx-red); }
+
+  .bx-fac{ display:grid; grid-template-columns:1fr 1fr; gap:9px 14px; }
+  .bx-fac span{ display:flex; gap:9px; align-items:center; color:var(--bx-text); font-size:13px; }
+  .bx-fac i{ color:var(--bx-ink); font-size:15px; width:18px; text-align:center; }
+  .bx-info-row{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed var(--bx-border); font-size:13px; }
+  .bx-info-row:last-child{ border-bottom:0; }
+  .bx-info-row .k{ color:var(--bx-muted); }
+  .bx-map{
+    aspect-ratio:16/9; border-radius:var(--bx-radius-sm); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--bx-muted); text-align:center;
+    background:
+      linear-gradient(0deg, rgba(244,246,248,.6), rgba(244,246,248,.6)),
+      repeating-linear-gradient(0deg,  var(--bx-border-2) 0 1px, transparent 1px 26px),
+      repeating-linear-gradient(90deg, var(--bx-border-2) 0 1px, transparent 1px 26px),
+      var(--bx-surface-2);
+  }
+
+  /* ---- Toolbar + filters ------------------------------------------- */
+  .bx-toolbar{ padding:12px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bx-search{ position:relative; flex:1 1 220px; min-width:180px; }
+  .bx-search i{ position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--bx-faint); }
+  .bx-search input{ width:100%; border:1px solid var(--bx-border); border-radius:var(--bx-radius-sm); padding:9px 12px 9px 34px; font-size:13px; background:var(--bx-surface-2); }
+  .bx-search input:focus{ outline:none; border-color:var(--bx-ink); background:#fff; box-shadow:0 0 0 3px var(--bx-ring); }
+  .bx-cur{ font-size:12px; color:var(--bx-muted); font-weight:600; padding-inline:4px; white-space:nowrap; }
+  .bx-cur b{ color:var(--bx-text); }
+  .form-select-sm.bx-sort{ width:auto; font-size:13px; border-color:var(--bx-border); border-radius:var(--bx-radius-sm); color:var(--bx-text); }
+
+  .bx-filterbar{ padding:12px 14px 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--bx-border-2); }
+  .bx-filterbar .lbl{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--bx-faint); font-weight:700; margin-right:2px; }
+  .bx-filter{ border:1px solid var(--bx-border); background:#fff; color:var(--bx-muted); font-size:12.5px; font-weight:600; padding:5px 12px; border-radius:999px; cursor:pointer; transition:all .12s ease; }
+  .bx-filter:hover{ border-color:var(--bx-ink); color:var(--bx-ink); }
+  .bx-filter.active{ background:var(--bx-ink); border-color:var(--bx-ink); color:#fff; }
+
+  .bx-count{ font-size:12.5px; color:var(--bx-muted); margin:14px 2px 10px; }
+  .bx-count b{ color:var(--bx-text); }
+
+  /* ---- Rate card ---------------------------------------------------- */
+  .bx-rate{ background:var(--bx-surface); border:1px solid var(--bx-border); border-radius:var(--bx-radius); display:flex; overflow:hidden; margin-bottom:12px; transition:border-color .12s ease, box-shadow .12s ease; }
+  .bx-rate:hover{ box-shadow:var(--bx-shadow-lg); }
+  .bx-rate.selected{ border-color:var(--bx-red); box-shadow:0 0 0 1px var(--bx-red); }
+
+  .bx-rate-main{ flex:1 1 auto; padding:14px 16px; min-width:0; }
+  .bx-rate-top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .bx-rate-name{ font-size:15px; font-weight:700; letter-spacing:-.01em; }
+
+  /* supplier = small logo + name (name is source of truth; logo is the recognition cue).
+     Logo is injected by JS from the registry below; if none/asset fails, the name shows alone. */
+  .bx-supplier{ display:inline-flex; align-items:center; gap:7px; margin-left:auto;
+                font-size:10.5px; text-transform:uppercase; letter-spacing:.06em;
+                color:var(--bx-faint); font-weight:700; white-space:nowrap; }
+  .bx-supplier-logo{ height:18px; width:auto; max-width:84px; object-fit:contain; border-radius:5px;
+                     filter:grayscale(1); opacity:.78; transition:filter .12s ease, opacity .12s ease; }
+  .bx-rate:hover .bx-supplier-logo,
+  .bx-rate.selected .bx-supplier-logo{ filter:none; opacity:1; }   /* full colour where the eye is */
+
+  .bx-rate-meta{ display:flex; gap:14px; flex-wrap:wrap; color:var(--bx-muted); font-size:12.5px; margin-top:7px; }
+  .bx-rate-meta span{ display:inline-flex; gap:6px; align-items:center; }
+  .bx-rate-meta i{ font-size:14px; color:var(--bx-faint); }
+
+  .bx-badges{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .bx-tag{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:6px; }
+  .bx-tag.nr{ background:var(--bx-warning-soft); color:var(--bx-warning); }
+  .bx-tag.ref{ background:var(--bx-success-soft); color:var(--bx-success); }
+  .bx-tag.promo{ background:#eef0f2; color:#5b636b; }
+  .bx-tag.avail{ background:var(--bx-success-soft); color:var(--bx-success); }
+
+  .bx-links{ display:flex; gap:6px; flex-wrap:wrap; margin-top:11px; }
+  .bx-link{ border:1px solid var(--bx-border); background:#fff; color:var(--bx-muted); font-size:12px; font-weight:600; padding:4px 10px; border-radius:6px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+  .bx-link:hover{ border-color:var(--bx-ink); color:var(--bx-ink); }
+
+  .bx-rate-rail{ flex:0 0 168px; border-left:1px solid var(--bx-border-2); background:var(--bx-surface-2); padding:14px 16px; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:8px; text-align:right; }
+  .bx-price{ font-size:21px; font-weight:800; letter-spacing:-.02em; line-height:1; }
+  .bx-price .cur{ font-size:11px; font-weight:700; color:var(--bx-muted); vertical-align:3px; margin-right:2px; }
+  .bx-price-sub{ font-size:11px; color:var(--bx-faint); margin-top:-4px; }
+  .bx-select{ width:100%; font-size:13px; font-weight:600; }
+
+  /* ---- Sticky selection bar ---------------------------------------- */
+  .bx-selbar{ position:sticky; bottom:14px; margin-top:6px; z-index:5; background:var(--bx-surface); border:1px solid var(--bx-border); border-radius:var(--bx-radius); box-shadow:var(--bx-shadow-lg); padding:12px 16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .bx-selbar .summary{ font-size:13px; color:var(--bx-muted); }
+  .bx-selbar .summary b{ color:var(--bx-text); }
+  .bx-selbar .total{ font-size:18px; font-weight:800; letter-spacing:-.02em; margin-left:auto; }
+  .bx-selbar .total .cur{ font-size:11px; color:var(--bx-muted); font-weight:700; vertical-align:2px; margin-right:2px; }
+
+  /* ---- Email modal -------------------------------------------------- */
+  .modal-content{ border:0; border-radius:var(--bx-radius); overflow:hidden; }
+  .bx-modal-head{ padding:16px 20px; border-bottom:1px solid var(--bx-border-2); display:flex; align-items:center; gap:10px; }
+  .bx-modal-head i{ color:var(--bx-red); font-size:18px; }
+  .bx-modal-head h5{ margin:0; font-size:16px; font-weight:700; }
+  .bx-form-label{ font-size:12px; font-weight:600; color:var(--bx-muted); margin-bottom:5px; }
+  .bx-input{ border:1px solid var(--bx-border); border-radius:var(--bx-radius-sm); padding:9px 12px; font-size:13.5px; width:100%; }
+  .bx-input:focus{ outline:none; border-color:var(--bx-ink); box-shadow:0 0 0 3px var(--bx-ring); }
+  .bx-input.is-invalid{ border-color:#c0392b; box-shadow:0 0 0 3px #fbeae8; }
+  .bx-hint{ font-size:11.5px; color:var(--bx-faint); margin-top:5px; }
+  .bx-err{ font-size:11.5px; color:#c0392b; margin-top:5px; display:none; }
+
+  .popover{ border-color:var(--bx-border); box-shadow:var(--bx-shadow-lg); font-family:var(--bx-ff); }
+  .popover-header{ font-size:12.5px; background:var(--bx-surface-2); }
+  .popover-body{ font-size:12.5px; color:var(--bx-text); }
+  .bx-pop-row{ display:flex; justify-content:space-between; gap:18px; padding:2px 0; }
+  .bx-pop-row.tot{ border-top:1px solid var(--bx-border); margin-top:4px; padding-top:6px; font-weight:700; }
+  .toast-bx{ border:1px solid var(--bx-border); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     PAGE CONTENT ONLY — top bar + sidebar come from _Layout.
+     Remove the .bx-content wrapper when pasting into your view.
+     ============================================================ -->
+<div class="bx-content">
+
+  <header class="bx-pagehead">
+    <h1>Hotel detail</h1>
+    <div class="bx-meta">
+      <span class="bx-chip">Session <span class="mono">ea7a32ad…48f905</span>
+        <button class="bx-copy" id="copySession" title="Copy session ID"><i class="bi bi-clipboard"></i></button>
+      </span>
+      <span class="bx-chip behalf"><i class="bi bi-person-badge"></i> On behalf of 4Beacons</span>
+    </div>
+    <span class="bx-chip advisory ms-auto"><i class="bi bi-exclamation-triangle-fill"></i> Travel advisory</span>
+  </header>
+
+  <div class="row g-3 align-items-start">
+
+    <!-- ============ LEFT: hotel + gallery (sticky) ============ -->
+    <div class="col-lg-5">
+      <div class="bx-card bx-sticky">
+
+        <div class="bx-hotel-head">
+          <h2 class="bx-hotel-name">Landmark Summit Hotel</h2>
+          <span class="bx-stars">★★★★<span style="color:#dfe5ea">★</span></span>
+          <p class="bx-addr"><i class="bi bi-geo-alt-fill" style="color:var(--bx-faint)"></i> 34 B Street, PO Box 64264, Deira, Dubai</p>
+        </div>
+
+        <div class="bx-trip">
+          <div><div class="lbl">Check in</div><div class="val">Tue, 21 Jul 2026</div></div>
+          <div><div class="lbl">Check out</div><div class="val">Wed, 22 Jul 2026</div></div>
+          <div><div class="lbl">Stay</div><div class="val">1 night <small>· 1 room</small></div></div>
+          <div><div class="lbl">Guests</div><div class="val">2 adults <small>· 0 children</small></div></div>
+        </div>
+
+        <ul class="nav bx-tabs" role="tablist">
+          <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-gallery" type="button">Gallery</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-info" type="button">Hotel info</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-fac" type="button">Facilities</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-map" type="button">Map</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <div class="tab-pane fade show active bx-tabpane" id="tab-gallery">
+            <div class="bx-photo" id="mainPhoto" style="background:linear-gradient(135deg,#3b434c,#23272e)">
+              <span class="cap"><i class="bi bi-image"></i> Room view 1</span>
+            </div>
+            <div class="bx-thumbs" id="thumbs">
+              <div class="bx-thumb active" data-bg="linear-gradient(135deg,#3b434c,#23272e)" data-cap="Room view 1"></div>
+              <div class="bx-thumb" data-bg="linear-gradient(135deg,#4a5560,#2b323a)" data-cap="Lobby"></div>
+              <div class="bx-thumb" data-bg="linear-gradient(135deg,#2b323a,#454e57)" data-cap="Bathroom"></div>
+              <div class="bx-thumb" data-bg="linear-gradient(135deg,#525c66,#343b43)" data-cap="Pool"></div>
+              <div class="bx-thumb" data-bg="linear-gradient(135deg,#39414a,#222831)" data-cap="Exterior"></div>
+            </div>
+          </div>
+
+          <div class="tab-pane fade bx-tabpane" id="tab-info">
+            <p style="font-size:13px;color:var(--bx-muted);margin-bottom:14px">
+              A contemporary 4-star property in the heart of Deira, a short walk from the metro and minutes from the
+              Gold Souk. Rooms are air-conditioned with complimentary high-speed Wi-Fi.
+            </p>
+            <div class="bx-info-row"><span class="k">Check-in</span><span>From 14:00</span></div>
+            <div class="bx-info-row"><span class="k">Check-out</span><span>Until 12:00</span></div>
+            <div class="bx-info-row"><span class="k">Nearest metro</span><span>Al Rigga · 400 m</span></div>
+            <div class="bx-info-row"><span class="k">Airport (DXB)</span><span>6.5 km</span></div>
+          </div>
+
+          <div class="tab-pane fade bx-tabpane" id="tab-fac">
+            <div class="bx-fac">
+              <span><i class="bi bi-wifi"></i> Free Wi-Fi</span>
+              <span><i class="bi bi-water"></i> Swimming pool</span>
+              <span><i class="bi bi-cup-hot-fill"></i> Restaurant</span>
+              <span><i class="bi bi-snow"></i> Air conditioning</span>
+              <span><i class="bi bi-p-circle"></i> Parking</span>
+              <span><i class="bi bi-bicycle"></i> Fitness center</span>
+              <span><i class="bi bi-suitcase-lg"></i> Airport shuttle</span>
+              <span><i class="bi bi-clock-history"></i> 24h reception</span>
+            </div>
+          </div>
+
+          <div class="tab-pane fade bx-tabpane" id="tab-map">
+            <div class="bx-map">
+              <i class="bi bi-geo-alt-fill" style="font-size:26px;color:var(--bx-red)"></i>
+              <div style="font-size:13px;color:var(--bx-text);font-weight:600">Landmark Summit Hotel</div>
+              <div style="font-size:12px">34 B Street, Deira, Dubai</div>
+              <a class="btn btn-sm btn-ghost mt-1" href="https://maps.google.com/?q=Landmark+Summit+Hotel+Deira+Dubai" target="_blank" rel="noopener">
+                <i class="bi bi-box-arrow-up-right"></i> Open in Maps
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============ RIGHT: rooms ============ -->
+    <div class="col-lg-7">
+      <div style="padding-bottom:4px">
+
+        <div class="bx-card mb-3">
+          <div class="bx-toolbar">
+            <div class="bx-search">
+              <i class="bi bi-search"></i>
+              <input type="search" id="roomSearch" placeholder="Search room type…" aria-label="Search room type">
+            </div>
+            <select class="form-select form-select-sm bx-sort" id="sortBy" aria-label="Sort rooms">
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="name">Room name (A–Z)</option>
+            </select>
+            <button class="btn btn-sm btn-ghost" data-bs-toggle="modal" data-bs-target="#emailModal"><i class="bi bi-envelope"></i> Email</button>
+            <span class="bx-cur">Currency <b>USD</b></span>
+          </div>
+          <div class="bx-filterbar">
+            <span class="lbl">Board</span>
+            <button class="bx-filter active" data-board="all">All</button>
+            <button class="bx-filter" data-board="room-only">Room only</button>
+            <button class="bx-filter" data-board="bed-breakfast">Bed &amp; breakfast</button>
+            <button class="bx-filter" data-board="half-board">Half board</button>
+            <button class="bx-filter" data-board="full-board">Full board</button>
+            <button class="bx-filter" data-board="all-inclusive">All inclusive</button>
+          </div>
+        </div>
+
+        <div class="bx-count" id="resultCount">Showing <b>6</b> of <b>261</b> rates</div>
+
+        <!-- =========== RATE LIST (repeat .bx-rate per rate) ===========
+             Supplier: put the CODE in data-supplier and the display NAME as the text. -->
+        <div id="rateList">
+
+          <article class="bx-rate" data-name="Double Deluxe" data-board="room-only" data-price="21.02" data-base="19.10" data-tax="1.92" data-refundable="false">
+            <div class="bx-rate-main">
+              <div class="bx-rate-top"><span class="bx-rate-name">Double Deluxe</span><span class="bx-supplier" data-supplier="hotelbeds">Hotelbeds</span></div>
+              <div class="bx-rate-meta"><span><i class="bi bi-door-open-fill"></i> Room only</span><span><i class="bi bi-people-fill"></i> 2 adults</span><span><i class="bi bi-moon-stars"></i> 1 night</span></div>
+              <div class="bx-badges"><span class="bx-tag nr"><i class="bi bi-x-circle"></i> Non-refundable</span><span class="bx-tag promo"><i class="bi bi-tag-fill"></i> Promo · no amendments</span><span class="bx-tag avail"><i class="bi bi-check-circle-fill"></i> Available</span></div>
+              <div class="bx-links"><button class="bx-link js-cancel"><i class="bi bi-info-circle"></i> Cancellation policy</button><button class="bx-link js-breakup"><i class="bi bi-receipt"></i> Price breakup</button></div>
+            </div>
+            <div class="bx-rate-rail"><div class="bx-price"><span class="cur">USD</span>21.02</div><div class="bx-price-sub">total · 1 night</div><button class="btn btn-sm btn-ink bx-select"><i class="bi bi-plus-lg"></i> Select room</button></div>
+          </article>
+
+          <article class="bx-rate" data-name="Twin Deluxe" data-board="room-only" data-price="21.02" data-base="19.10" data-tax="1.92" data-refundable="false">
+            <div class="bx-rate-main">
+              <div class="bx-rate-top"><span class="bx-rate-name">Twin Deluxe</span><span class="bx-supplier" data-supplier="hotelbeds">Hotelbeds</span></div>
+              <div class="bx-rate-meta"><span><i class="bi bi-door-open-fill"></i> Room only</span><span><i class="bi bi-people-fill"></i> 2 adults</span><span><i class="bi bi-moon-stars"></i> 1 night</span></div>
+              <div class="bx-badges"><span class="bx-tag nr"><i class="bi bi-x-circle"></i> Non-refundable</span><span class="bx-tag promo"><i class="bi bi-tag-fill"></i> Promo · no amendments</span><span class="bx-tag avail"><i class="bi bi-check-circle-fill"></i> Available</span></div>
+              <div class="bx-links"><button class="bx-link js-cancel"><i class="bi bi-info-circle"></i> Cancellation policy</button><button class="bx-link js-breakup"><i class="bi bi-receipt"></i> Price breakup</button></div>
+            </div>
+            <div class="bx-rate-rail"><div class="bx-price"><span class="cur">USD</span>21.02</div><div class="bx-price-sub">total · 1 night</div><button class="btn btn-sm btn-ink bx-select"><i class="bi bi-plus-lg"></i> Select room</button></div>
+          </article>
+
+          <article class="bx-rate" data-name="Twin Twin Deluxe" data-board="bed-breakfast" data-price="28.40" data-base="25.80" data-tax="2.60" data-refundable="true">
+            <div class="bx-rate-main">
+              <div class="bx-rate-top"><span class="bx-rate-name">Twin Twin Deluxe</span><span class="bx-supplier" data-supplier="didatravel">Didatravel</span></div>
+              <div class="bx-rate-meta"><span><i class="bi bi-cup-hot-fill"></i> Bed &amp; breakfast</span><span><i class="bi bi-people-fill"></i> 2 adults</span><span><i class="bi bi-moon-stars"></i> 1 night</span></div>
+              <div class="bx-badges"><span class="bx-tag ref"><i class="bi bi-check-circle"></i> Refundable</span><span class="bx-tag avail"><i class="bi bi-check-circle-fill"></i> Available</span></div>
+              <div class="bx-links"><button class="bx-link js-cancel"><i class="bi bi-info-circle"></i> Cancellation policy</button><button class="bx-link js-breakup"><i class="bi bi-receipt"></i> Price breakup</button></div>
+            </div>
+            <div class="bx-rate-rail"><div class="bx-price"><span class="cur">USD</span>28.40</div><div class="bx-price-sub">total · 1 night</div><button class="btn btn-sm btn-ink bx-select"><i class="bi bi-plus-lg"></i> Select room</button></div>
+          </article>
+
+          <article class="bx-rate" data-name="Superior King" data-board="half-board" data-price="35.10" data-base="31.90" data-tax="3.20" data-refundable="true">
+            <div class="bx-rate-main">
+              <div class="bx-rate-top"><span class="bx-rate-name">Superior King</span><span class="bx-supplier" data-supplier="hotelbeds">Hotelbeds</span></div>
+              <div class="bx-rate-meta"><span><i class="bi bi-cup-hot-fill"></i> Half board</span><span><i class="bi bi-people-fill"></i> 2 adults</span><span><i class="bi bi-moon-stars"></i> 1 night</span></div>
+              <div class="bx-badges"><span class="bx-tag ref"><i class="bi bi-check-circle"></i> Refundable</span><span class="bx-tag avail"><i class="bi bi-check-circle-fill"></i> Available</span></div>
+              <div class="bx-links"><button class="bx-link js-cancel"><i class="bi bi-info-circle"></i> Cancellation policy</button><button class="bx-link js-breakup"><i class="bi bi-receipt"></i> Price breakup</button></div>
+            </div>
+            <div class="bx-rate-rail"><div class="bx-price"><span class="cur">USD</span>35.10</div><div class="bx-price-sub">total · 1 night</div><button class="btn btn-sm btn-ink bx-select"><i class="bi bi-plus-lg"></i> Select room</button></div>
+          </article>
+
+          <article class="bx-rate" data-name="Family Room" data-board="full-board" data-price="52.75" data-base="47.95" data-tax="4.80" data-refundable="false">
+            <div class="bx-rate-main">
+              <div class="bx-rate-top"><span class="bx-rate-name">Family Room</span><span class="bx-supplier" data-supplier="didatravel">Didatravel</span></div>
+              <div class="bx-rate-meta"><span><i class="bi bi-cup-hot-fill"></i> Full board</span><span><i class="bi bi-people-fill"></i> 2 adults + 2 children</span><span><i class="bi bi-moon-stars"></i> 1 night</span></div>
+              <div class="bx-badges"><span class="bx-tag nr"><i class="bi bi-x-circle"></i> Non-refundable</span><span class="bx-tag avail"><i class="bi bi-check-circle-fill"></i> Available</span></div>
+              <div class="bx-links"><button class="bx-link js-cancel"><i class="bi bi-info-circle"></i> Cancellation policy</button><button class="bx-link js-breakup"><i class="bi bi-receipt"></i> Price breakup</button></div>
+            </div>
+            <div class="bx-rate-rail"><div class="bx-price"><span class="cur">USD</span>52.75</div><div class="bx-price-sub">total · 1 night</div><button class="btn btn-sm btn-ink bx-select"><i class="bi bi-plus-lg"></i> Select room</button></div>
+          </article>
+
+          <article class="bx-rate" data-name="Deluxe Suite" data-board="all-inclusive" data-price="78.90" data-base="71.70" data-tax="7.20" data-refundable="true">
+            <div class="bx-rate-main">
+              <div class="bx-rate-top"><span class="bx-rate-name">Deluxe Suite</span><span class="bx-supplier" data-supplier="hotelbeds">Hotelbeds</span></div>
+              <div class="bx-rate-meta"><span><i class="bi bi-cup-hot-fill"></i> All inclusive</span><span><i class="bi bi-people-fill"></i> 2 adults</span><span><i class="bi bi-moon-stars"></i> 1 night</span></div>
+              <div class="bx-badges"><span class="bx-tag ref"><i class="bi bi-check-circle"></i> Refundable</span><span class="bx-tag avail"><i class="bi bi-check-circle-fill"></i> Available</span></div>
+              <div class="bx-links"><button class="bx-link js-cancel"><i class="bi bi-info-circle"></i> Cancellation policy</button><button class="bx-link js-breakup"><i class="bi bi-receipt"></i> Price breakup</button></div>
+            </div>
+            <div class="bx-rate-rail"><div class="bx-price"><span class="cur">USD</span>78.90</div><div class="bx-price-sub">total · 1 night</div><button class="btn btn-sm btn-ink bx-select"><i class="bi bi-plus-lg"></i> Select room</button></div>
+          </article>
+
+        </div>
+
+        <div class="text-center my-2">
+          <button class="btn btn-sm btn-ghost" id="moreRooms"><i class="bi bi-arrow-down-circle"></i> Load more rooms</button>
+        </div>
+
+        <div class="bx-selbar">
+          <span class="summary" id="selSummary"><b>No room</b> selected yet</span>
+          <span class="total" id="selTotal"><span class="cur">USD</span>0.00</span>
+          <button class="btn btn-bx" id="proceedBtn" disabled>Proceed to book <i class="bi bi-arrow-right"></i></button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EMAIL HOTEL DETAILS — modal -->
+<div class="modal fade" id="emailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="bx-modal-head">
+        <i class="bi bi-envelope-fill"></i>
+        <h5>Email hotel details</h5>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="padding:18px 20px">
+        <p style="font-size:13px;color:var(--bx-muted);margin-bottom:16px">
+          Send the details of <b style="color:var(--bx-text)">Landmark Summit Hotel</b> to your client or a colleague.
+        </p>
+        <div class="mb-3">
+          <label class="bx-form-label" for="emailTo">To</label>
+          <input type="text" id="emailTo" class="bx-input" placeholder="name@example.com">
+          <div class="bx-hint">Separate multiple addresses with commas.</div>
+          <div class="bx-err" id="emailErr">Enter at least one valid email address.</div>
+        </div>
+        <div class="mb-3">
+          <label class="bx-form-label" for="emailSubject">Subject</label>
+          <input type="text" id="emailSubject" class="bx-input" value="Hotel Details — Landmark Summit Hotel">
+        </div>
+        <div class="mb-1">
+          <label class="bx-form-label" for="emailMsg">Message <span style="font-weight:400;color:var(--bx-faint)">(optional)</span></label>
+          <textarea id="emailMsg" class="bx-input" rows="3" placeholder="Add a short note…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--bx-border-2);padding:14px 20px">
+        <button type="button" class="btn btn-sm btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-sm btn-bx" id="sendEmailBtn"><i class="bi bi-send"></i> Send email</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="bxToast" class="toast toast-bx align-items-center" role="status" aria-live="polite">
+    <div class="d-flex">
+      <div class="toast-body" id="bxToastBody"></div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const money = n => n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const toastEl = document.getElementById('bxToast');
+  const toast   = new bootstrap.Toast(toastEl, {delay:2600});
+  const showToast = (msg) => { document.getElementById('bxToastBody').innerHTML = msg; toast.show(); };
+
+  /* ============================================================
+     SUPPLIER LOGOS
+     Map each supplier CODE -> its logo asset (local file or API URL),
+     then set DEMO_LOGOS = false. Any code not in the map (or a logo
+     that fails to load) falls back to the supplier NAME automatically.
+     ============================================================ */
+  const SUPPLIER_LOGOS = {
+    hotelbeds:  '/img/suppliers/hotelbeds.svg',
+    didatravel: '/img/suppliers/didatravel.svg'
+    // tbo: '/img/suppliers/tbo.svg', w2m: '/img/suppliers/w2m.svg', ...
+  };
+  const DEMO_LOGOS = true;   // ← set FALSE in production. Demo uses a monogram so this preview renders.
+
+  function monogram(name){
+    const ch = (name || '?').trim().charAt(0).toUpperCase();
+    const svg =
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'>" +
+      "<rect width='40' height='40' rx='9' fill='#23272e'/>" +
+      "<text x='20' y='20' text-anchor='middle' dominant-baseline='central' " +
+      "font-family='Inter,Segoe UI,sans-serif' font-size='20' font-weight='700' fill='#ffffff'>" + ch + "</text></svg>";
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+  function logoFor(code, name){
+    if (SUPPLIER_LOGOS[code] && !DEMO_LOGOS) return SUPPLIER_LOGOS[code];
+    if (DEMO_LOGOS) return monogram(name);   // preview placeholder
+    return null;                              // production, no asset -> name only
+  }
+  document.querySelectorAll('.bx-supplier').forEach(el => {
+    const code = el.dataset.supplier;
+    const name = el.textContent.trim();
+    const url  = logoFor(code, name);
+    if (url) el.insertAdjacentHTML('afterbegin',
+      '<img class="bx-supplier-logo" src="' + url + '" alt="' + name + '" onerror="this.remove()">');
+  });
+
+  /* copy session id */
+  document.getElementById('copySession').addEventListener('click', () => {
+    navigator.clipboard && navigator.clipboard.writeText('ea7a32ad-db8c-4a42-92e0-25434848f905');
+    showToast('<i class="bi bi-check-circle-fill text-success"></i> Session ID copied');
+  });
+
+  /* gallery thumbnail swap */
+  const main = document.getElementById('mainPhoto');
+  document.querySelectorAll('.bx-thumb').forEach(t => {
+    t.style.background = t.dataset.bg;
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.bx-thumb').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      main.style.background = t.dataset.bg;
+      main.querySelector('.cap').innerHTML = '<i class="bi bi-image"></i> ' + t.dataset.cap;
+    });
+  });
+
+  /* popovers: price breakup + cancellation (built per card) */
+  document.querySelectorAll('.js-breakup').forEach(btn => {
+    const card = btn.closest('.bx-rate');
+    const base = +card.dataset.base, tax = +card.dataset.tax, total = +card.dataset.price;
+    btn.setAttribute('tabindex','0');
+    new bootstrap.Popover(btn, {
+      html:true, container:'body', trigger:'focus', placement:'top', title:'Price breakup',
+      content:
+        '<div class="bx-pop-row"><span>Base fare</span><span>USD ' + money(base) + '</span></div>' +
+        '<div class="bx-pop-row"><span>Taxes &amp; fees</span><span>USD ' + money(tax) + '</span></div>' +
+        '<div class="bx-pop-row tot"><span>Total</span><span>USD ' + money(total) + '</span></div>'
+    });
+  });
+  document.querySelectorAll('.js-cancel').forEach(btn => {
+    const card = btn.closest('.bx-rate');
+    const refundable = card.dataset.refundable === 'true';
+    btn.setAttribute('tabindex','0');
+    new bootstrap.Popover(btn, {
+      html:true, container:'body', trigger:'focus', placement:'top', title:'Cancellation policy',
+      content: refundable
+        ? 'Free cancellation until <b>19 Jul 2026, 23:59</b> (hotel time). After that, one night will be charged.'
+        : 'This is a <b>non-refundable</b> rate. No amendments or cancellations are permitted after booking.'
+    });
+  });
+
+  /* ---- SINGLE-room selection + live total ---- */
+  const selSummary = document.getElementById('selSummary');
+  const selTotal   = document.getElementById('selTotal');
+  const proceed    = document.getElementById('proceedBtn');
+  const curEl      = document.querySelector('.bx-cur b');
+  let selectedCard = null;
+
+  function paint(card, on){
+    const btn = card.querySelector('.bx-select');
+    card.classList.toggle('selected', on);
+    if (on){
+      btn.classList.remove('btn-ink'); btn.classList.add('btn-bx');
+      btn.innerHTML = '<i class="bi bi-check-lg"></i> Selected';
+    } else {
+      btn.classList.remove('btn-bx'); btn.classList.add('btn-ink');
+      btn.innerHTML = '<i class="bi bi-plus-lg"></i> Select room';
+    }
+  }
+  function refreshTotals(){
+    if (selectedCard){
+      const price = +selectedCard.dataset.price;
+      selSummary.innerHTML = '<b>' + selectedCard.dataset.name + '</b> selected · 1 night';
+      selTotal.innerHTML   = '<span class="cur">USD</span>' + money(price);
+      curEl.textContent    = 'USD ' + money(price);
+      proceed.disabled     = false;
+    } else {
+      selSummary.innerHTML = '<b>No room</b> selected yet';
+      selTotal.innerHTML   = '<span class="cur">USD</span>0.00';
+      curEl.textContent    = 'USD';
+      proceed.disabled     = true;
+    }
+  }
+  document.querySelectorAll('.bx-rate').forEach(card => {
+    card.querySelector('.bx-select').addEventListener('click', () => {
+      if (selectedCard === card){            // clicking the selected room clears it
+        paint(card, false); selectedCard = null;
+      } else {
+        if (selectedCard) paint(selectedCard, false);   // only one at a time
+        paint(card, true); selectedCard = card;
+      }
+      refreshTotals();
+    });
+  });
+  proceed.addEventListener('click', () => {
+    if (!selectedCard) return;
+    showToast('<i class="bi bi-bag-check-fill text-success"></i> Proceeding to book ' +
+              selectedCard.dataset.name + ' — USD ' + money(+selectedCard.dataset.price));
+  });
+
+  /* ---- filters + search + sort ---- */
+  const list = document.getElementById('rateList');
+  const cards = Array.from(list.children);
+  const chips = document.querySelectorAll('.bx-filter');
+  const searchInput = document.getElementById('roomSearch');
+  const countEl = document.getElementById('resultCount');
+  let activeBoards = new Set();
+
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    const b = chip.dataset.board;
+    if (b === 'all') activeBoards.clear();
+    else activeBoards.has(b) ? activeBoards.delete(b) : activeBoards.add(b);
+    chips.forEach(c => {
+      if (c.dataset.board === 'all') c.classList.toggle('active', activeBoards.size === 0);
+      else c.classList.toggle('active', activeBoards.has(c.dataset.board));
+    });
+    applyFilters();
+  }));
+  searchInput.addEventListener('input', applyFilters);
+  function applyFilters(){
+    const q = searchInput.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(card => {
+      const okBoard = activeBoards.size === 0 || activeBoards.has(card.dataset.board);
+      const okText  = !q || card.dataset.name.toLowerCase().includes(q);
+      const show = okBoard && okText;
+      card.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    countEl.innerHTML = 'Showing <b>' + shown + '</b> of <b>261</b> rates';
+  }
+  document.getElementById('sortBy').addEventListener('change', e => {
+    const v = e.target.value;
+    cards.slice().sort((a,b) => {
+      if (v === 'name') return a.dataset.name.localeCompare(b.dataset.name);
+      const d = (+a.dataset.price) - (+b.dataset.price);
+      return v === 'price-desc' ? -d : d;
+    }).forEach(c => list.appendChild(c));
+  });
+  document.getElementById('moreRooms').addEventListener('click', () =>
+    showToast('<i class="bi bi-info-circle text-primary"></i> Hook this up to load the next page of rates'));
+
+  /* ---- email modal ---- */
+  const emailTo  = document.getElementById('emailTo');
+  const emailErr = document.getElementById('emailErr');
+  document.getElementById('sendEmailBtn').addEventListener('click', () => {
+    const raw = emailTo.value.split(',').map(s => s.trim()).filter(Boolean);
+    const re  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const valid = raw.length && raw.every(e => re.test(e));
+    if (!valid){ emailTo.classList.add('is-invalid'); emailErr.style.display = 'block'; return; }
+    emailTo.classList.remove('is-invalid'); emailErr.style.display = 'none';
+    bootstrap.Modal.getInstance(document.getElementById('emailModal')).hide();
+    showToast('<i class="bi bi-check-circle-fill text-success"></i> Hotel details sent to ' + raw.length + ' recipient' + (raw.length>1?'s':''));
+    emailTo.value = '';
+  });
+  emailTo.addEventListener('input', () => { emailTo.classList.remove('is-invalid'); emailErr.style.display='none'; });
+
+  refreshTotals();
+});
+</script>
+</body>
+</html>
